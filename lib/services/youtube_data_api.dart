@@ -114,6 +114,8 @@ abstract class YouTubeApi {
   });
 }
 
+final Uri _baseUri = Uri.parse('https://www.googleapis.com/youtube/v3/');
+
 class YouTubeDataApiClient implements YouTubeApi {
   YouTubeDataApiClient({
     required Future<String?> Function() accessTokenProvider,
@@ -124,8 +126,6 @@ class YouTubeDataApiClient implements YouTubeApi {
         _refreshAccessTokenProvider = refreshAccessTokenProvider,
         _client = httpClient ?? http.Client(),
         _requestTimeout = requestTimeout;
-
-  static final Uri _baseUri = Uri.parse('https://www.googleapis.com/youtube/v3/');
 
   final Future<String?> Function() _accessTokenProvider;
   final Future<String?> Function()? _refreshAccessTokenProvider;
@@ -599,7 +599,7 @@ Exception _mapProviderFailure(Object error) {
       error is CommentsDisabledException ||
       error is CommentRejectedException ||
       error is InvalidCommentException) {
-    return error;
+    return error as Exception;
   }
 
   // Inspect provider error text only to classify it; never reproduce it.

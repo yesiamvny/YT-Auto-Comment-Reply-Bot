@@ -244,12 +244,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
                         title: Text('Scan interval'),
                         subtitle: Text('${ScanSettings.scanIntervalSeconds} seconds'),
                       ),
-                      const ListTile(
+                      ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: Icon(Icons.hourglass_bottom),
-                        title: Text('Between replies'),
-                        subtitle:
-                            'Random delay ${ScanSettings.minReplyDelaySeconds}-${ScanSettings.maxReplyDelaySeconds} seconds.',
+                        leading: const Icon(Icons.hourglass_bottom),
+                        title: const Text('Between replies'),
+                        subtitle: Text(
+                          'Random delay ${ScanSettings.minReplyDelaySeconds}-${ScanSettings.maxReplyDelaySeconds} seconds.',
+                        ),
                       ),
                     ],
                   ),
