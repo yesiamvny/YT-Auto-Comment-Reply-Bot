@@ -1,0 +1,87 @@
+name: Build Android debug APK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Restore missing Flutter Android scaffolding
+        run: >-
+          flutter create --platforms=android
+          --org com.example
+          --project-name youtube_comment_replier
+          --no-pub .
+
+      - name: Restore Flutter packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Build debug APK
+        env:
+          # Android OAuth 2.0 client ID, not an API key or client secret.
+          # Register this APK's SHA-1 + com.example.youtubecommentreplier in Google Cloud.
+          GOOGLE_ANDROID_CLIENT_ID: ${{ vars.GOOGLE_ANDROID_CLIENT_ID }}
+        run: >-
+          flutter build apk --debug
+          "--dart-define=GOOGLE_ANDROID_CLIENT_ID=${GOOGLE_ANDROID_CLIENT_ID}"
+
+      - name: Print actual CI debug certificate SHA-1
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          keystore="$HOME/.android/debug.keystore"
+          test -f "$keystore"
+
+          sha1="$(
+            keytool -list -v \
+              -keystore "$keystore" \
+              -alias androiddebugkey \
+              -storepass android \
+            | sed -n 's/^[[:space:]]*SHA1:[[:space:]]*//p'
+          )"
+
+          test -n "$sha1"
+          printf 'CI debug certificate SHA1: %s\n' "$sha1"
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube_comment_replier-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      # Release is intentionally not built without real signing secrets + policy review.
+      # Add a separate release job only with keystore secrets, matching registered SHA-1,
+      # Google OAuth verification, current YouTube/Play policy checks, and user consent.

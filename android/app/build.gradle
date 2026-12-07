@@ -1,0 +1,82 @@
+plugins {
+    id 'com.android.application'
+    id 'kotlin-android'
+    id 'dev.flutter.flutter-gradle-plugin'
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader ->
+        localProperties.load(reader)
+    }
+}
+
+def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
+if (flutterVersionCode == null) flutterVersionCode = '1'
+def flutterVersionName = localProperties.getProperty('flutter.versionName')
+if (flutterVersionName == null) flutterVersionName = '1.0.0'
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withReader('UTF-8') { reader ->
+        keystoreProperties.load(reader)
+    }
+}
+
+// Build-time Google Android OAuth client ID. This is not an API key/client secret.
+def configuredGoogleClientId = System.getenv('GOOGLE_ANDROID_CLIENT_ID') ?:
+        (project.findProperty('GOOGLE_ANDROID_CLIENT_ID') ?: '')
+def googleClientSuffix = '.apps.googleusercontent.com'
+def googleClientPrefix = configuredGoogleClientId.toString().trim()
+if (googleClientPrefix.endsWith(googleClientSuffix)) {
+    googleClientPrefix = googleClientPrefix.substring(0, googleClientPrefix.length() - googleClientSuffix.length())
+}
+def appAuthRedirectScheme = googleClientPrefix.isEmpty()
+        ? 'com.googleusercontent.apps.UNCONFIGURED'
+        : "com.googleusercontent.apps.${googleClientPrefix}"
+
+android {
+    namespace 'com.example.youtubecommentreplier'
+    compileSdk flutter.compileSdkVersion
+    ndkVersion flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    defaultConfig {
+        applicationId 'com.example.youtubecommentreplier'
+        minSdk 24
+        targetSdk flutter.targetSdkVersion
+        versionCode flutterVersionCode.toInteger()
+        versionName flutterVersionName
+        manifestPlaceholders += [appAuthRedirectScheme: appAuthRedirectScheme]
+    }
+
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            release {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
+            // No debug-key fallback for release. Build debug APK unless real signing is configured.
+        }
+    }
+}
