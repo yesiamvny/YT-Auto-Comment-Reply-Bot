@@ -107,6 +107,20 @@ void main() {
     await scrollToAndTap(tester, find.widgetWithText(FilledButton, 'START'));
     await tester.pumpAndSettle();
 
+    if (!tester.any(find.widgetWithText(FilledButton, 'STOP'))) {
+      final startFinder = find.widgetWithText(FilledButton, 'START');
+      final startButton = startFinder.evaluate().isEmpty ? null : tester.widget<FilledButton>(startFinder);
+      print(
+        'DEBUG START STATE isRunning=${controller.isRunning} '
+        'isBusy=${controller.isBusy} '
+        'validation=${controller.validateReviewDrafts()} '
+        'error=${controller.errorMessage} '
+        'status=${controller.statusMessage} '
+        'startOnPressed=${startButton?.onPressed != null} '
+        'pending=${controller.pendingReplyCount}',
+      );
+    }
+
     expect(find.widgetWithText(FilledButton, 'STOP'), findsOneWidget);
     expect(find.textContaining('Minimize the app'), findsOneWidget);
     expect(find.textContaining('Phone must stay on + network + app not killed'), findsOneWidget);
