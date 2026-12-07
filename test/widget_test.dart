@@ -10,13 +10,24 @@ import 'package:youtube_comment_replier/services/secure_settings_store.dart';
 import 'scan_controller_test.dart' show FakeForegroundService, FakeIdentity, FakeYouTubeApi;
 import 'secure_settings_store_test.dart' show InMemorySecureStorage;
 
+Future<void> scrollToAndTap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
+
 Future<void> expectContainingAfterScroll(WidgetTester tester, String text) async {
   final target = find.textContaining(text);
-  await tester.scrollUntilVisible(
-    target,
-    300,
-    scrollable: find.byType(Scrollable).first,
-  );
+  final scrollable = find.byType(Scrollable).first;
+
+  for (var i = 0; i < 40; i++) {
+    if (tester.any(target)) {
+      break;
+    }
+    await tester.drag(scrollable, const Offset(0, -240));
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+
   expect(target, findsWidgets);
 }
 
@@ -87,13 +98,13 @@ void main() {
     FilledButton startButton = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'START'));
     expect(startButton.onPressed, isNull);
 
-    await tester.tap(find.text('Consent and policy check'));
-    await tester.pump();
+    await scrollToAndTap(tester, find.text('Consent and policy check'));
+    await tester.pumpAndSettle();
 
     startButton = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'START'));
     expect(startButton.onPressed, isNotNull);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'START'));
+    await scrollToAndTap(tester, find.widgetWithText(FilledButton, 'START'));
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(FilledButton, 'STOP'), findsOneWidget);
@@ -101,7 +112,7 @@ void main() {
     expect(find.textContaining('Phone must stay on + network + app not killed'), findsOneWidget);
     expect(find.textContaining('Not strict 24/7 reliability'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'STOP'));
+    await scrollToAndTap(tester, find.widgetWithText(FilledButton, 'STOP'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'START'), findsOneWidget);
 
@@ -114,9 +125,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.widgetWithText(TextField, 'Keyword replies'), 'not a valid line');
-    await tester.tap(find.text('Consent and policy check'));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'START'));
+    await scrollToAndTap(tester, find.text('Consent and policy check'));
+    await tester.pumpAndSettle();
+    await scrollToAndTap(tester, find.widgetWithText(FilledButton, 'START'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Invalid keyword|reply line'), findsOneWidget);
@@ -131,17 +142,18 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.widgetWithText(TextField, 'Keyword replies'), 'price|Price reply');
-    await tester.ensureVisible(find.text('Scan settings'));
-    await tester.tap(find.text('Scan settings'));
+    await scrollToAndTap(tester, find.text('Scan settings'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Consent and policy check'));
-    await tester.pump();
-
+    await tester.ensureVisible(find.widgetWithText(TextField, 'max_videos_to_check'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'max_videos_to_check'), '-1');
     await tester.pump();
 
-    await tester.tap(find.widgetWithText(FilledButton, 'START'));
+    await scrollToAndTap(tester, find.text('Consent and policy check'));
+    await tester.pumpAndSettle();
+
+    await scrollToAndTap(tester, find.widgetWithText(FilledButton, 'START'));
     await tester.pumpAndSettle();
 
     expect(
@@ -168,7 +180,7 @@ void main() {
   testWidgets('sign in screen policy checklist can open', (tester) async {
     final controller = await testController();
     await tester.pumpWidget(MaterialApp(home: SignInScreen(controller: controller)));
-    await tester.tap(find.text('Policy checklist'));
+    await scrollToAndTap(tester, find.text('Policy checklist'));
     await tester.pumpAndSettle();
     expect(find.byType(PolicyChecklistScreen), findsOneWidget);
     controller.dispose();

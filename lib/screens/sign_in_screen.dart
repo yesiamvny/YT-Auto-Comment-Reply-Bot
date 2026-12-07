@@ -42,7 +42,7 @@ class SignInScreen extends StatelessWidget {
                         ? null
                         : controller.signIn,
                     icon: const Icon(Icons.login),
-                    label: Text(controller.isBusy ? 'Please wait…' : 'Sign in with Google'),
+                    label: Text(controller.isBusy ? 'Please wait...' : 'Sign in with Google'),
                   ),
                   const SizedBox(height: 12),
                   if (!AppConfig.hasGoogleAndroidClientId) ...<Widget>[
