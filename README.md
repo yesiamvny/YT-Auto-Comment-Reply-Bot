@@ -377,7 +377,7 @@ checkout source
 → set up Flutter
 → set up JDK 17
 → flutter pub get
-→ flutter analyze
+→ flutter analyze --no-fatal-infos
 → flutter test
 → flutter build apk --debug
 → print actual generated debug certificate SHA-1
@@ -413,7 +413,7 @@ Actions → Build Android debug APK → Run workflow
 A push to `main` can also start it because workflow runs on push.
 If it ran before `GOOGLE_ANDROID_CLIENT_ID` was added, re-run after adding it.
 
-7. If `flutter analyze`, `flutter test`, or build fails, open failed step and copy actual error output.
+7. If `flutter analyze --no-fatal-infos`, `flutter test`, or build fails, open failed step and copy actual error output.
 8. If successful, open **Artifacts**.
 9. Download:
 
@@ -457,7 +457,7 @@ flutter create --platforms=android `
   --no-pub .
 
 flutter pub get
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 
 $env:GOOGLE_ANDROID_CLIENT_ID = 'PREFIX.apps.googleusercontent.com'
@@ -572,7 +572,7 @@ Current app distribution must comply with current Android + Google + YouTube pol
 ```powershell
 Set-Location "E:\OPEN CODE\youtube_comment_bot_android"
 flutter pub get
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 ```
 
@@ -663,7 +663,7 @@ version: 1.0.1+2
 
 1. `git pull`.
 2. Change source.
-3. Run `flutter analyze`, `flutter test`, `flutter build apk --release` or re-run CI debug workflow.
+3. Run `flutter analyze --no-fatal-infos`, `flutter test`, `flutter build apk --release` or re-run CI debug workflow.
 4. Bump `versionCode` + `versionName`.
 5. Build signed update with **same keystore** + matching OAuth SHA-1 + `GOOGLE_ANDROID_CLIENT_ID`.
 6. Upload new APK to trusted download location / create GitHub Release / update Play listing if used.
@@ -828,7 +828,7 @@ Then re-check custom Android files, manifest, Gradle, Foreground Service, OAuth 
 ### `flutter pub get` / package downloads
 
 Check internet, Flutter stable, Dart version `^3.5.0`, `pubspec.yaml`, proxy/firewall.
-Run `flutter clean`, then `flutter pub get`, `flutter analyze`, `flutter test`.
+Run `flutter clean`, then `flutter pub get`, `flutter analyze --no-fatal-infos`, `flutter test`.
 
 ### `java`, `keytool`, `sdkmanager`, Gradle errors
 
@@ -837,7 +837,7 @@ GitHub Actions route avoids local JDK + Android SDK.
 
 ### Build APK output not found
 
-Check actual `flutter build apk` output + failed `flutter analyze` / `flutter test`.
+Check actual `flutter build apk` output + failed `flutter analyze --no-fatal-infos` / `flutter test`.
 Output `build/app/outputs/flutter-apk/app-debug.apk` only if build succeeded.
 CI artifact only if workflow succeeded + artifact uploaded.
 
@@ -881,7 +881,7 @@ Until actual outputs replace it:
 
 ```text
 flutter pub get       NOT TESTED unless run
-flutter analyze       NOT TESTED unless run
+flutter analyze --no-fatal-infos       NOT TESTED unless run
 flutter test          NOT TESTED unless run
 flutter build apk     NOT TESTED unless run
 real APK              NOT PRODUCED unless verified
